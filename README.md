@@ -1,72 +1,128 @@
-# Mejorador de fotos con IA
+# AI photo enhancer
 
-Aplicación web que restaura fotos antiguas: elimina los arañazos con `zeroscratches` y mejora los rostros con [GFPGAN](https://github.com/TencentARC/GFPGAN).
+Web app that restores old photos: it removes scratches with [zeroscratches](https://pypi.org/project/zeroscratches/) and enhances faces with [GFPGAN](https://github.com/TencentARC/GFPGAN). Photos are processed on the machine that runs the app.
 
-## Instalación
+![The slider moves over a scratched 19th-century portrait and shows it restored](docs/images/demo.gif)
 
-Requiere Python 3.11. En Windows (PowerShell):
+**Contents:** [Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Usage](#usage) · [Configuration](#configuration) · [Limitations](#limitations) · [Tests](#tests) · [Project structure](#project-structure)
+
+## Features
+
+- **Scratch removal**, which can be turned off to keep more detail.
+- **Face enhancement** of every face detected in the photo.
+- **Before/after comparison** with a slider, by mouse, touch or keyboard.
+- **Download in PNG**, at twice the size of the processed photo.
+- **Spanish and English**, with system, light and dark themes, on desktop and mobile.
+
+| Start | Dark theme | Mobile |
+|:---:|:---:|:---:|
+| <img src="docs/images/home.png" width="360" alt="Start page, with the area to drop a photo"> | <img src="docs/images/dark.png" width="300" alt="Before/after comparison in the dark theme"> | <img src="docs/images/mobile.png" width="150" alt="Before/after comparison on a narrow screen"> |
+
+## How it works
+
+```mermaid
+flowchart LR
+    photo([Old photo]) --> choice{Remove<br/>scratches?}
+    choice -->|Yes| small[Reduce to<br/>1024 px]
+    small --> scratches[Remove scratches<br/>zeroscratches]
+    choice -->|No| large[Reduce to<br/>2048 px]
+    scratches --> faces[Enhance faces<br/>and enlarge ×2<br/>GFPGAN]
+    large --> faces
+    faces --> result([Compare and<br/>download PNG])
+```
+
+Only photos larger than those limits are reduced. The code is explained in [docs/architecture.md](docs/architecture.md).
+
+## Installation
+
+Requires Python 3.11. On Windows (PowerShell):
 
 ```powershell
+git clone https://github.com/JLBuenoR/photo-enhancer.git
+cd photo-enhancer
 py -3.11 -m venv venv311
 venv311\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-## Uso
+The first restoration downloads the models, about 1 GB, so it needs an internet connection and can take several minutes.
+
+## Usage
+
+Run this from the project folder:
 
 ```powershell
 streamlit run app.py
 ```
 
-1. Sube una foto JPG o PNG.
-2. Desactiva «Eliminar arañazos» si la foto no los tiene.
-3. Pulsa «Mejorar foto».
-4. Arrastra la barra sobre la foto para comparar el antes y el después. También funciona con las flechas del teclado.
-5. Descarga el resultado en PNG.
+1. Upload a JPG or PNG photo.
+2. Turn off "Remove scratches" if the photo has none: you will keep more detail.
+3. Click "Enhance photo".
+4. Drag the slider over the photo to compare before and after. The arrow keys also work; hold Shift for bigger steps.
+5. Download the result.
 
-Arriba se elige el idioma (español o inglés) y el tema (sistema, claro u oscuro). Por defecto se usan los del navegador.
+The language and theme are chosen at the top. By default, the theme is the system one and the language depends on the browser: Spanish if it is set to Spanish, English otherwise. The language is kept in the URL, for example `?lang=en`.
 
-La primera vez se descargan los modelos (alrededor de 1 GB), así que hace falta conexión a internet.
+## Configuration
+
+The settings are in `CONFIG`, in [config.py](config.py):
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `scratch_max_side` | 1024 | Maximum longest side, in px, before processing when removing scratches |
+| `max_side` | 2048 | The same, without scratch removal |
+| `upscale` | 2 | How many times the result is enlarged |
+| `preview_max_side` | 1600 | Maximum longest side, in px, of the previews. The download is not affected |
+| `allowed_formats` | `jpg`, `jpeg`, `png` | Accepted file extensions |
+| `model_url`, `arch`, `channel_multiplier` | GFPGAN v1.3 | Face model. They must match each other |
+| `enhancement_weight` | 0.5 | No effect with the current model: GFPGAN ignores it when `arch` is `clean` |
+
+Raising the size limits keeps more detail, but needs more memory and time. The theme colors are in [.streamlit/config.toml](.streamlit/config.toml).
+
+## Limitations
+
+- Large photos are reduced to the limits above before being processed, and the result is then enlarged ×2. For example, a 3000×1500 photo gives 2048×1024 when removing scratches and 4096×2048 otherwise.
+- If no face is detected, the app says so and only the rest of the process is applied.
+- The AI rebuilds the damaged areas and may invent details that were not in the photo.
+- Transparent areas of a PNG lose their transparency and usually turn black.
+- The result does not keep the color profile (ICC) of the original.
+
+### Known issues
+
+- 16-bit grayscale PNG files, common in scanners, look almost white. Convert them to 8 bits first.
+- Scratch removal fails with tiny photos (seen at 20×20 px and below), and the error message blames the connection.
+- Extremely elongated photos, such as 5000×1 px, show an error on the page.
+- A truncated JPEG is rejected until the models are loaded, and accepted afterwards.
+- If you change the photo while another one is being processed and then upload the first one again, it is processed without clicking the button.
 
 ## Tests
 
 ```powershell
 pip install -r requirements-dev.txt
 playwright install chromium
-python scripts/verify.py
+pytest
 ```
 
-`verify.py` ejecuta los tests y falla si no se alcanzan los mínimos: **90 % de cobertura** (líneas y ramas) en cada archivo y clase de Python, **90 % de líneas** en cada archivo JavaScript y **85 % de mutantes detectados**. Resultado actual: 100 % de cobertura en Python, 97 % y 91 % en los dos archivos JavaScript, y 97 % de mutantes detectados.
+`python scripts/verify.py` also checks the minimum coverage and mutation score. See [docs/testing.md](docs/testing.md).
 
-| Comando | Qué ejecuta |
+## Project structure
+
+| Path | Contents |
 |---|---|
-| `pytest` | Tests unitarios, de integración y de navegador, con los modelos de IA simulados |
-| `pytest -m integration` | Solo los de integración |
-| `pytest -m e2e` | Solo los de navegador. Con `--headed` se ve cómo maneja la página |
-| `pytest -m models` | Restauración con los modelos reales; puede descargar alrededor de 1 GB |
-| `python scripts/verify.py --skip-mutation` | Tests y cobertura, sin mutación |
+| `app.py` | Entry point |
+| `config.py` | Page and restoration settings |
+| `.streamlit/config.toml` | Streamlit settings and theme colors |
+| `src/ui.py` | Streamlit interface |
+| `src/components.py` | Before/after slider and theme picker |
+| `src/i18n.py` | Texts in Spanish and English |
+| `src/assets/` | HTML, CSS, JavaScript and flags of the interface |
+| `src/models.py` | `PhotoRestorer`, `ScratchRemover` and `ImageEnhancer` |
+| `src/utils.py` | Image loading, conversion and resizing |
+| `tests/` | Unit, integration and browser tests |
+| `scripts/` | Test, coverage and mutation checks |
+| `docs/` | [Architecture](docs/architecture.md), [testing](docs/testing.md) and images |
 
-Se usan `pytest` y `unittest.mock`, `AppTest` de Streamlit para probar la aplicación completa sin navegador, Playwright para probarla en Chromium (comparador, temas, estilos y descarga), `coverage.py` para la cobertura y `cosmic-ray` para la mutación del código Python: introduce pequeños errores en copias del código y comprueba que algún test los detecta.
+## Credits
 
-## Límites
-
-- Las fotos grandes se reducen antes de procesarlas: a 1024 px de lado mayor al eliminar arañazos y a 2048 px si no. Después, el resultado se amplía ×2. Los límites se ajustan en `config.py`.
-- Si no se detecta ningún rostro, la aplicación avisa y solo se aplica el resto del proceso.
-- La IA reconstruye las zonas dañadas y puede inventar detalles que no estaban en la foto.
-
-## Estructura
-
-| Archivo | Contenido |
-|---|---|
-| `app.py` | Punto de entrada |
-| `config.py` | Configuración de la página y los modelos |
-| `.streamlit/config.toml` | Colores del tema claro y oscuro |
-| `src/ui.py` | Interfaz Streamlit |
-| `src/components.py` | Comparador con barra deslizante y selector de tema |
-| `src/i18n.py` | Textos en español e inglés |
-| `src/assets/` | HTML, CSS, JavaScript y banderas de la interfaz |
-| `src/models.py` | `PhotoRestorer`, `ScratchRemover` e `ImageEnhancer` |
-| `src/utils.py` | Carga, conversión y tamaño de imágenes |
-| `tests/` | Tests unitarios, de integración y de navegador |
-| `scripts/verify.py` | Comprobación de tests, cobertura y mutación |
-| `scripts/js_coverage.py` | Cobertura del JavaScript a partir de los datos de Chromium |
+- Models: [GFPGAN](https://github.com/TencentARC/GFPGAN) and [zeroscratches](https://pypi.org/project/zeroscratches/), based on [Bringing Old Photos Back to Life](https://github.com/microsoft/Bringing-Old-Photos-Back-to-Life).
+- Sample photo: [unidentified man](https://commons.wikimedia.org/wiki/File:Unidentifed_man_(ambrotype)_NLW3363756.jpg), by John Thomas, circa 1875. The National Library of Wales, public domain. Cropped, and restored with this app.
