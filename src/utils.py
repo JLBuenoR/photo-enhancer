@@ -1,3 +1,4 @@
+from base64 import b64encode
 from io import BytesIO
 
 import cv2
@@ -34,3 +35,9 @@ def pil_to_png_bytes(image):
     buffer = BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
+
+def pil_to_data_url(image, max_side):
+    """Vista previa JPEG ligera para mostrar la imagen en el navegador."""
+    buffer = BytesIO()
+    limit_size(image, max_side).save(buffer, format="JPEG", quality=90)
+    return "data:image/jpeg;base64," + b64encode(buffer.getvalue()).decode("ascii")

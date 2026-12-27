@@ -18,6 +18,9 @@ CONFIG = {
     "max_side": 2048,
     "scratch_max_side": 1024,
 
+    # Tamaño máximo (px) de las vistas previas, no afecta a la descarga
+    "preview_max_side": 1600,
+
     # Formatos permitidos
     "allowed_formats": ['jpg', 'jpeg', 'png']
 }
