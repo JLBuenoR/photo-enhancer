@@ -1,0 +1,157 @@
+.stage {
+  --pos: 50%;
+  position: relative;
+  /* La foto entera cabe en pantalla, sea vertical u horizontal: 320px es lo que ocupa el resto */
+  width: min(100%, calc(max(320px, 100vh - 320px) * var(--ratio, 1)));
+  aspect-ratio: var(--ratio, 1);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--st-secondary-background-color);
+  font-family: var(--st-font);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage[hidden] {
+  display: none;
+}
+
+img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.after {
+  clip-path: inset(0 0 0 var(--pos));
+}
+
+.after,
+.handle,
+.tag,
+.scan,
+.status {
+  visibility: hidden;
+}
+
+/* Comparación */
+
+.stage.comparing {
+  cursor: ew-resize;
+  /* Permite seguir desplazando la página en vertical desde el móvil */
+  touch-action: pan-y;
+}
+
+.comparing .after,
+.comparing .handle,
+.comparing .tag {
+  visibility: visible;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 3px;
+  margin-left: -1.5px;
+  background: #fff;
+  box-shadow: 0 0 10px rgb(0 0 0 / 45%);
+  outline: none;
+}
+
+.knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: #17211e;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 40%);
+  transform: translate(-50%, -50%);
+  transition: transform 160ms ease-out;
+}
+
+.stage.dragging .knob {
+  transform: translate(-50%, -50%) scale(0.88);
+}
+
+.handle:focus-visible .knob {
+  outline: 3px solid var(--st-primary-color);
+  outline-offset: 3px;
+}
+
+.tag,
+.status {
+  position: absolute;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgb(15 20 18 / 72%);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.tag {
+  top: 14px;
+  transition: opacity 160ms ease-out;
+}
+
+.tag-before {
+  left: 14px;
+}
+
+.tag-after {
+  right: 14px;
+}
+
+.tag.covered {
+  opacity: 0;
+}
+
+/* Procesando */
+
+.busy .status,
+.busy .scan {
+  visibility: visible;
+}
+
+.status {
+  bottom: 18px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 14px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.scan {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 38%) 92%, #fff);
+  animation: scan 2.4s ease-in-out infinite;
+}
+
+@keyframes scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan { animation: none; width: 100%; background: rgb(255 255 255 / 20%); }
+  .knob, .tag { transition: none; }
+}
