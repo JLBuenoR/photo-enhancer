@@ -5,6 +5,7 @@ from PIL import Image
 from zeroscratches import EraseScratches
 
 from config import CONFIG
+from src.utils import bgr_to_pil, limit_size, pil_to_bgr
 
 
 class ImageEnhancer:
@@ -63,3 +64,23 @@ class ScratchRemover:
             restored = restored.resize(image.size, Image.Resampling.LANCZOS)
 
         return restored
+
+
+class PhotoRestorer:
+    """Restaura una foto: primero elimina los arañazos y después mejora los rostros."""
+
+    def __init__(self):
+        self.scratch_remover = ScratchRemover()
+        self.enhancer = ImageEnhancer()
+
+    def restore(self, image, remove_scratches=True):
+        """Recibe una imagen PIL RGB y devuelve la restaurada y el número de rostros."""
+        if remove_scratches:
+            image = limit_size(image, CONFIG["scratch_max_side"])
+            image = self.scratch_remover.remove(image)
+        else:
+            image = limit_size(image, CONFIG["max_side"])
+
+        restored_bgr, face_count = self.enhancer.enhance(pil_to_bgr(image))
+
+        return bgr_to_pil(restored_bgr), face_count
