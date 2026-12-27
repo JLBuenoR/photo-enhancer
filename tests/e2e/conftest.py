@@ -57,7 +57,7 @@ def wait_until_ready(server, url, log_path):
         except (URLError, OSError):
             time.sleep(0.1)
 
-    pytest.fail("Streamlit no ha arrancado:\n" + log_path.read_text(encoding="utf-8", errors="replace"))
+    pytest.fail("Streamlit did not start:\n" + log_path.read_text(encoding="utf-8", errors="replace"))
 
 
 @pytest.fixture(scope="session")

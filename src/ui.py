@@ -39,7 +39,7 @@ def read_upload(uploaded_file):
     try:
         return load_image(uploaded_file)
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
-        logger.warning("No se pudo abrir la imagen subida", exc_info=True)
+        logger.warning("Could not open the uploaded image", exc_info=True)
         return None
 
 
@@ -206,7 +206,7 @@ def render_app():
         try:
             st.session_state["result"] = (photo_key, restore_photo(image, remove_scratches))
         except Exception:
-            logger.exception("Error al restaurar la foto")
+            logger.exception("Could not restore the photo")
             st.session_state["restore_failed"] = True
         st.session_state.pop("requested", None)
         st.rerun()

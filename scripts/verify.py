@@ -125,14 +125,14 @@ def start_browser_tests(js_folder):
 def finish_browser_tests(path, process):
     """Wait for a browser test process, print its output and tell whether it passed."""
     output, _ = process.communicate()
-    print(f"\n{path.name} (navegador): {output.strip().splitlines()[-1] if process.returncode == 0 else output}")
+    print(f"\n{path.name} (browser): {output.strip().splitlines()[-1] if process.returncode == 0 else output}")
 
     return process.returncode == 0
 
 
 def check_coverage():
     """Run every test and tell whether they pass and reach the minimum coverage."""
-    print("== Tests y cobertura ==", flush=True)
+    print("== Tests and coverage ==", flush=True)
     js_folder = ROOT / "js-coverage"
     shutil.rmtree(js_folder, ignore_errors=True)
     js_folder.mkdir()
@@ -154,20 +154,20 @@ def check_coverage():
 
     failures = low_coverage(json.loads(report_path.read_text(encoding="utf-8")))
     for name, data in merge_reports(js_folder, read_scripts()).items():
-        print(f"{name}: {data['percent_covered']:.0f} %, líneas sin ejecutar: {data['missing_lines'] or 'ninguna'}")
+        print(f"{name}: {data['percent_covered']:.0f}%, lines not executed: {data['missing_lines'] or 'none'}")
         if data["percent_covered"] < MIN_COVERAGE:
             failures.append((name, data["percent_covered"]))
 
     for name, percent in failures:
-        print(f"  {name}: {percent:.1f} %, por debajo del {MIN_COVERAGE} %")
-    print(f"Cobertura mínima del {MIN_COVERAGE} % por archivo y clase: {'NO' if failures else 'sí'}")
+        print(f"  {name}: {percent:.1f}%, below {MIN_COVERAGE}%")
+    print(f"Minimum coverage of {MIN_COVERAGE}% per file and class: {'NOT reached' if failures else 'reached'}")
 
     return not failures
 
 
 def check_mutation(workers):
     """Test every mutant in temporary copies and tell whether enough are detected."""
-    print("\n== Mutación ==", flush=True)
+    print("\n== Mutation ==", flush=True)
     os.chdir(ROOT)
     mutations = find_mutations()
 
@@ -182,12 +182,12 @@ def check_mutation(workers):
         start = time.perf_counter()
         baseline = subprocess.run(MUTATION_COMMAND, cwd=Path(folder) / "0", capture_output=True, encoding="utf-8")
         if baseline.returncode != 0:
-            print(baseline.stdout, baseline.stderr, "Los tests fallan sin mutar el código")
+            print(baseline.stdout, baseline.stderr, "The tests fail without mutating the code")
             return False
         # With some margin: a timeout counts as a detected mutant
         timeout = max(60, 10 * (time.perf_counter() - start))
 
-        print(f"{len(mutations)} mutantes en {workers} procesos", flush=True)
+        print(f"{len(mutations)} mutants in {workers} processes", flush=True)
         with ProcessPoolExecutor(workers, initializer=enter_copy, initargs=(copies,)) as pool:
             results = list(pool.map(run_mutation, mutations, [timeout] * len(mutations)))
 
@@ -212,31 +212,31 @@ def report_mutation(results):
     not_run = sum(outcome not in (TestOutcome.KILLED, TestOutcome.SURVIVED) for outcome in outcomes)
     score = mutation_score(outcomes)
     if score is None:
-        print("No se ha probado ningún mutante")
+        print("No mutant was tested")
         return False
 
-    print(f"Detectados: {score:.1f} % (mínimo {MIN_MUTATION} %), {timeouts} por tiempo agotado")
+    print(f"Detected: {score:.1f}% (minimum {MIN_MUTATION}%), {timeouts} by timeout")
     if not_run:
-        print(f"{not_run} mutantes no se han podido ejecutar")
+        print(f"{not_run} mutants could not be run")
 
     return score >= MIN_MUTATION and not not_run
 
 
 def main():
     """Run the checks and return the process exit code."""
-    parser = argparse.ArgumentParser(description="Comprueba tests, cobertura y mutación")
-    parser.add_argument("--skip-mutation", action="store_true", help="solo tests y cobertura")
+    parser = argparse.ArgumentParser(description="Check tests, coverage and mutation")
+    parser.add_argument("--skip-mutation", action="store_true", help="tests and coverage only")
     parser.add_argument(
         "--workers",
         type=int,
         default=max(1, min(12, (os.cpu_count() or 2) * 3 // 4)),
-        help="procesos para la mutación (por defecto, tres cuartos de los núcleos, hasta 12)",
+        help="mutation processes (default: three quarters of the cores, up to 12)",
     )
     options = parser.parse_args()
 
     sys.stdout.reconfigure(encoding="utf-8")
     passed = check_coverage() and (options.skip_mutation or check_mutation(options.workers))
-    print("\nVerificación superada" if passed else "\nVerificación NO superada")
+    print("\nVerification passed" if passed else "\nVerification FAILED")
 
     return 0 if passed else 1
 
