@@ -1,0 +1,114 @@
+.stMainBlockContainer {
+  position: relative;
+  max-width: 900px;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.stMainBlockContainer h1 {
+  padding: 0;
+  font-size: 2rem;
+}
+
+/* El menú de Streamlit solo se usa para cambiar de tema, desde theme.js */
+
+[data-testid="stMainMenu"],
+body > :not(#root):has([data-testid="stMainMenuList"]) {
+  visibility: hidden;
+}
+
+/* La cabecera vacía de Streamlit no debe tapar los selectores */
+
+[data-testid="stHeader"] {
+  height: 0;
+  min-height: 0;
+}
+
+/* Idioma y tema: junto al título en pantallas anchas, encima en las estrechas */
+
+@media (min-width: 700px) {
+  .st-key-preferences {
+    position: absolute;
+    top: 1.5rem;
+    right: 1rem;
+    z-index: 1;
+    width: auto;
+  }
+}
+
+/* El color que Streamlit da a la opción activa tiene poco contraste en el tema oscuro */
+.st-key-lang button,
+.st-key-lang button * {
+  color: inherit !important;
+}
+
+.st-key-lang img {
+  margin-right: 0.35rem;
+  border-radius: 2px;
+}
+
+@media (pointer: coarse) {
+  .st-key-lang button {
+    min-height: 2.5rem;
+  }
+}
+
+/* Cargador: grande mientras está vacío, compacto cuando ya hay una foto.
+   Los textos de Streamlit están en inglés y no se pueden configurar: se sustituyen por
+   los del idioma elegido, que ui.py define como variables CSS. */
+
+.st-key-photo [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"])) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 20rem;
+  border: 2px dashed color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 160ms ease-out;
+}
+
+.st-key-photo [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"])):hover {
+  border-color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.st-key-photo [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"]))::before {
+  content: var(--drop-photo);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+/* En pantallas táctiles no se arrastran archivos */
+
+@media (pointer: coarse) {
+  .st-key-photo [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"]))::before {
+    content: none;
+  }
+}
+
+.st-key-photo [data-testid="stBaseButton-secondary"] p {
+  font-size: 0;
+}
+
+.st-key-photo [data-testid="stBaseButton-secondary"] p::after {
+  content: var(--choose-photo);
+  font-size: 1rem;
+}
+
+.st-key-photo [data-testid="stFileUploaderDropzoneInstructions"] {
+  flex: none;
+  align-self: center;
+  width: auto;
+  margin: 0;
+}
+
+.st-key-photo [data-testid="stFileUploaderDropzoneInstructions"] span {
+  font-size: 0;
+}
+
+.st-key-photo [data-testid="stFileUploaderDropzoneInstructions"] span::after {
+  content: var(--formats);
+  font-size: 0.95rem;
+}

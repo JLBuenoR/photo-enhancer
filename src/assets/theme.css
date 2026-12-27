@@ -1,0 +1,30 @@
+.themes {
+  display: inline-flex;
+  gap: 2px;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--st-text-color);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--st-secondary-background-color);
+}
+
+button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--st-primary-color) 22%, transparent);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--st-primary-color);
+  outline-offset: 2px;
+}

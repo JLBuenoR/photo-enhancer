@@ -1,0 +1,19 @@
+[client]
+# El menú debe existir para cambiar de tema: src/assets/theme.js lo acciona y app.css lo oculta
+toolbarMode = "viewer"
+
+[theme]
+baseRadius = "10px"
+buttonRadius = "full"
+
+[theme.light]
+primaryColor = "#0F6B5C"
+backgroundColor = "#F6F8F7"
+secondaryBackgroundColor = "#E9EEEC"
+textColor = "#17211E"
+
+[theme.dark]
+primaryColor = "#1B7F6D"
+backgroundColor = "#121816"
+secondaryBackgroundColor = "#1E2724"
+textColor = "#EAF0EE"
