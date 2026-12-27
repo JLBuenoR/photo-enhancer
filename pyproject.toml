@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers -m 'not models'"
+markers = [
+    "integration: prueba varias piezas juntas, con los modelos de IA simulados",
+    "models: usa los modelos reales; es lento y puede descargar alrededor de 1 GB",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]

@@ -1,0 +1,8 @@
+# Herramientas de desarrollo: tests, cobertura y mutación
+-r requirements.txt
+
+pytest==9.2.0
+pytest-cov==7.1.0
+pytest-mock==3.17.0
+coverage==7.18.1
+cosmic-ray==8.9.0
