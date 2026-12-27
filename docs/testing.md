@@ -40,7 +40,7 @@ The tests with real models use a plain image without faces: they do not check th
 |---|---|---|
 | Python coverage, lines and branches, per file and class | 90% | 100% |
 | JavaScript coverage, lines, per file | 90% | `compare.js` 97%, `theme.js` 91% |
-| Detected mutants | 85% | 97.3% (143 of 147) |
+| Detected mutants | 85% | 96.9% (156 of 161) |
 
 - **Coverage** is measured with `coverage.py` in Python. In JavaScript, Chromium reports what the browser tests have run and `scripts/js_coverage.py` turns it into lines.
 - **Mutation** introduces small errors in the Python code with `cosmic-ray` and checks that some test detects them. It works on temporary copies, never on `src/`, and does not run the browser tests.

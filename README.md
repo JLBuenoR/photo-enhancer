@@ -89,7 +89,6 @@ Raising the size limits keeps more detail, but needs more memory and time. The t
 
 ### Known issues
 
-- 16-bit grayscale PNG files, common in scanners, look almost white. Convert them to 8 bits first.
 - Scratch removal fails with tiny photos (seen at 20×20 px and below), and the error message blames the connection.
 - Extremely elongated photos, such as 5000×1 px, show an error on the page.
 - A truncated JPEG is rejected until the models are loaded, and accepted afterwards.

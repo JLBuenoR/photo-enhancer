@@ -44,6 +44,16 @@ def test_load_image_applies_exif_rotation(make_photo, to_bytes):
     assert load_image(BytesIO(data)).size == (30, 40)
 
 
+def test_load_image_keeps_the_tones_of_16_bit_scans(to_bytes):
+    # 65280 tells the right divisor, 257, from 256, which would give 255
+    tones = np.array([[0, 257, 128 * 257, 65280, 65535]], dtype=np.uint16)
+
+    image = load_image(BytesIO(to_bytes(Image.fromarray(tones))))
+
+    assert image.mode == "RGB"
+    assert [image.getpixel((x, 0)) for x in range(5)] == [(tone,) * 3 for tone in (0, 1, 128, 254, 255)]
+
+
 @pytest.mark.parametrize("size", [(99, 50), (100, 50), (50, 100), (100, 100)])
 def test_limit_size_keeps_images_within_the_limit(make_photo, size):
     image = make_photo(size=size)
