@@ -28,9 +28,9 @@ playwright install chromium
 | Unit | `tests/unit/` | Each function separately |
 | Integration | `tests/integration/` | The whole app without a browser, using Streamlit's `AppTest`, and the restoration process |
 | Browser | `tests/e2e/` | Slider, themes, styles, language and download in Chromium, using Playwright |
-| Real models | `tests/integration/test_real_models.py` | That the real models load and return the expected size |
+| Real models | `tests/integration/test_real_models.py` | That the real models load and return the expected size, also with tiny and elongated photos |
 
-The tests with real models use a plain image without faces: they do not check the visual quality of the result, which must be reviewed by eye.
+The tests with real models use plain images without faces: they do not check the visual quality of the result, which must be reviewed by eye.
 
 ## Minimums
 
@@ -39,8 +39,8 @@ The tests with real models use a plain image without faces: they do not check th
 | Measure | Minimum | Last result |
 |---|---|---|
 | Python coverage, lines and branches, per file and class | 90% | 100% |
-| JavaScript coverage, lines, per file | 90% | `compare.js` 97%, `theme.js` 91% |
-| Detected mutants | 85% | 96.9% (156 of 161) |
+| JavaScript coverage, lines, per file | 90% | `compare.js` 98%, `theme.js` 91% |
+| Detected mutants | 85% | 96.3% (206 of 214) |
 
 - **Coverage** is measured with `coverage.py` in Python. In JavaScript, Chromium reports what the browser tests have run and `scripts/js_coverage.py` turns it into lines.
 - **Mutation** introduces small errors in the Python code with `cosmic-ray` and checks that some test detects them. It works on temporary copies, never on `src/`, and does not run the browser tests.
