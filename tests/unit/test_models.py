@@ -1,15 +1,27 @@
 """Restoration steps, with fake AI models (src/models.py)."""
 
+from io import BytesIO
+
 import numpy as np
 import pytest
-from PIL import Image
+from PIL import Image, ImageFile
 
 from config import CONFIG
+from src.utils import load_image
 
 
 @pytest.fixture
 def image_bgr():
     return np.zeros((3, 4, 3), dtype=np.uint8)
+
+
+def test_truncated_photos_are_still_rejected_after_importing_the_models(monkeypatch, request, make_photo, to_bytes):
+    monkeypatch.setattr(ImageFile, "LOAD_TRUNCATED_IMAGES", True)  # As zeroscratches does
+    request.getfixturevalue("ml")
+    data = to_bytes(make_photo(size=(400, 300)), "JPEG")
+
+    with pytest.raises(OSError, match="truncated"):
+        load_image(BytesIO(data[: len(data) // 2]))
 
 
 class TestImageEnhancer:
@@ -82,6 +94,29 @@ class TestScratchRemover:
         ml.EraseScratches.return_value.erase.return_value = np.array(make_photo(size=model_size))
 
         assert ml.ScratchRemover().remove(make_photo(size=(40, 30))).size == (40, 30)
+
+    @pytest.mark.parametrize(
+        ("size", "model_size"),
+        [((1, 1), (24, 24)), ((300, 20), (300, 24)), ((20, 300), (24, 300)), ((24, 24), (24, 24)), ((25, 40), (25, 40))],
+    )
+    def test_extends_photos_too_small_for_the_model(self, ml, make_photo, size, model_size):
+        erase = ml.EraseScratches.return_value.erase
+        erase.side_effect = np.array
+
+        restored = ml.ScratchRemover().remove(make_photo(size=size))
+
+        extended = erase.call_args.args[0]
+        assert extended.size == model_size
+        # The added edges repeat the photo: another color could confuse the model
+        assert extended.getcolors() == [(model_size[0] * model_size[1], (200, 100, 50))]
+        assert restored.size == size
+
+    def test_keeps_the_position_of_small_photos(self, ml, make_photo):
+        photo = make_photo(size=(10, 10))
+        photo.putpixel((0, 0), (1, 2, 3))
+        ml.EraseScratches.return_value.erase.side_effect = np.array
+
+        assert ml.ScratchRemover().remove(photo).tobytes() == photo.tobytes()
 
     def test_does_not_run_two_inferences_at_once(self, ml, make_photo):
         remover = ml.ScratchRemover()

@@ -22,7 +22,7 @@ The interface only knows one method of the AI side: `PhotoRestorer.restore(image
 `PhotoRestorer` follows these steps:
 
 1. **Limit the size** to `scratch_max_side` or `max_side`, depending on whether scratches are removed.
-2. **Remove the scratches** (optional), with `ScratchRemover`. The model rounds the dimensions to multiples of 16, so the result is resized back.
+2. **Remove the scratches** (optional), with `ScratchRemover`. The model fails with sides under 24 px, so smaller images are extended by repeating their edges and cropped afterwards. It also rounds the dimensions to multiples of 16, so the result is resized back.
 3. **Enhance the faces**, with `ImageEnhancer`. GFPGAN also enlarges the image ×2; the background is only resized.
 
 Keep in mind:
@@ -30,6 +30,7 @@ Keep in mind:
 - **Colors:** the app works with PIL RGB images, but GFPGAN takes and returns BGR arrays. Convert them with `pil_to_bgr` and `bgr_to_pil`, from `src/utils.py`.
 - **No faces:** GFPGAN only resizes the image and gives no warning. That is why the number of faces is returned.
 - **Concurrency:** `get_restorer()` shares one `PhotoRestorer` among all sessions, to load the models once. GFPGAN keeps state for each image, so a `Lock` per model prevents simultaneous inferences: other users wait for their turn.
+- **Truncated photos:** importing `zeroscratches` makes Pillow accept them in the whole process. `src/models.py` turns that off again, so they are always rejected.
 - **Slow import:** `src.models` loads torch. It is imported inside `get_restorer()` so that the page appears without waiting for it.
 - **GPU:** both libraries use CUDA if PyTorch detects it, and the CPU otherwise.
 
@@ -68,7 +69,7 @@ sequenceDiagram
 
 If the restoration fails, `restore_failed` is saved instead of the result, and the second run shows the error and the button to try again.
 
-`requested` is kept until the restoration ends. If the user changes the language or theme midway, Streamlit interrupts the script and the next run starts the restoration again instead of losing it.
+`requested` is kept until the restoration ends. If the user changes the language or theme midway, Streamlit interrupts the script and the next run starts the restoration again instead of losing it. Changing the photo does cancel the request.
 
 ## Components
 

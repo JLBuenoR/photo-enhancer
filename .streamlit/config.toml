@@ -2,6 +2,10 @@
 # The menu must exist to change the theme: src/assets/theme.js operates it and app.css hides it
 toolbarMode = "viewer"
 
+[server]
+# Only this computer can open the app. By default Streamlit accepts the whole local network
+address = "localhost"
+
 [theme]
 baseRadius = "10px"
 buttonRadius = "full"

@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from fakes import RESTORED_COLOR
+from fakes import RESTORED_COLOR, SLOW_PHOTO_COLOR
 from PIL import Image
 from playwright.sync_api import expect
 
@@ -84,3 +84,18 @@ def test_the_photo_fits_on_the_screen(compare):
 
     assert box["height"] <= page.viewport_size["height"] - 320 + 1
     assert box["width"] / box["height"] == pytest.approx(1 / 3, rel=0.01)
+
+
+def test_changing_the_photo_midway_does_not_restore_it_later(upload):
+    page = upload(color=SLOW_PHOTO_COLOR)
+    page.get_by_role("button", name="Mejorar foto").click()
+    page.locator(".stage.busy").wait_for()
+
+    upload(size=(300, 400))
+    expect(page.get_by_role("button", name="Mejorar foto")).to_be_enabled()
+    upload(color=SLOW_PHOTO_COLOR)
+
+    # The first photo is back, waiting for the button
+    expect(page.locator(".stage .before")).to_have_js_property("naturalWidth", 400)
+    expect(page.get_by_role("button", name="Mejorar foto")).to_be_enabled()
+    expect(page.locator(".stage.busy")).to_have_count(0)

@@ -69,6 +69,11 @@ def test_limit_size_reduces_the_longest_side_and_keeps_the_ratio(make_photo, siz
     assert limit_size(make_photo(size=size), 100).size == expected
 
 
+@pytest.mark.parametrize(("size", "expected"), [((5000, 1), (100, 1)), ((1, 5000), (1, 100))])
+def test_limit_size_never_leaves_a_side_at_zero(make_photo, size, expected):
+    assert limit_size(make_photo(size=size), 100).size == expected
+
+
 def test_pil_to_png_bytes_is_lossless(make_photo):
     image = make_photo()
 

@@ -4,7 +4,7 @@ Web app that restores old photos: it removes scratches with [zeroscratches](http
 
 ![The slider moves over a scratched 19th-century portrait and shows it restored](docs/images/demo.gif)
 
-**Contents:** [Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Usage](#usage) · [Configuration](#configuration) · [Limitations](#limitations) · [Tests](#tests) · [Project structure](#project-structure)
+**Contents:** [Features](#features) · [How it works](#how-it-works) · [Installation](#installation) · [Usage](#usage) · [Configuration](#configuration) · [Limitations](#limitations) · [Security](#security) · [Tests](#tests) · [Project structure](#project-structure)
 
 ## Features
 
@@ -87,12 +87,11 @@ Raising the size limits keeps more detail, but needs more memory and time. The t
 - Transparent areas of a PNG lose their transparency and usually turn black.
 - The result does not keep the color profile (ICC) of the original.
 
-### Known issues
+## Security
 
-- Scratch removal fails with tiny photos (seen at 20×20 px and below), and the error message blames the connection.
-- Extremely elongated photos, such as 5000×1 px, show an error on the page.
-- A truncated JPEG is rejected until the models are loaded, and accepted afterwards.
-- If you change the photo while another one is being processed and then upload the first one again, it is processed without clicking the button.
+- **Local only:** the app only accepts connections from the computer that runs it. To open it from other devices on a network you trust, such as a phone, run `streamlit run app.py --server.address 0.0.0.0`. It has no login or usage limits, so do not expose it to the internet as it is.
+- **Old PyTorch:** GFPGAN depends on `basicsr`, which does not work with recent versions of `torch` and `torchvision`. The pinned `torch` 2.0.1 has known vulnerabilities; the most serious ones involve loading malicious model files. Do not replace the models with files from sources you do not trust.
+- **Model downloads:** the models come from the GitHub releases of their authors and from Hugging Face, and the app does not verify their checksums.
 
 ## Tests
 
@@ -110,7 +109,7 @@ pytest
 |---|---|
 | `app.py` | Entry point |
 | `config.py` | Page and restoration settings |
-| `.streamlit/config.toml` | Streamlit settings and theme colors |
+| `.streamlit/config.toml` | Streamlit settings, network access and theme colors |
 | `src/ui.py` | Streamlit interface |
 | `src/components.py` | Before/after slider and theme picker |
 | `src/i18n.py` | Texts in Spanish and English |
@@ -123,5 +122,5 @@ pytest
 
 ## Credits
 
-- Models: [GFPGAN](https://github.com/TencentARC/GFPGAN) and [zeroscratches](https://pypi.org/project/zeroscratches/), based on [Bringing Old Photos Back to Life](https://github.com/microsoft/Bringing-Old-Photos-Back-to-Life).
+- Models: [GFPGAN](https://github.com/TencentARC/GFPGAN) and [zeroscratches](https://pypi.org/project/zeroscratches/), based on [Bringing Old Photos Back to Life](https://github.com/microsoft/Bringing-Old-Photos-Back-to-Life). They are installed separately, under their own licenses: [GFPGAN's](https://github.com/TencentARC/GFPGAN/blob/master/LICENSE) includes components limited to non-commercial use.
 - Sample photo: [unidentified man](https://commons.wikimedia.org/wiki/File:Unidentifed_man_(ambrotype)_NLW3363756.jpg), by John Thomas, circa 1875. The National Library of Wales, public domain. Cropped, and restored with this app.
