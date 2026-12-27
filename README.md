@@ -19,8 +19,12 @@ streamlit run app.py
 ```
 
 1. Sube una foto JPG o PNG.
-2. Desmarca «Eliminar arañazos» si la foto no los tiene.
-3. Pulsa «Mejorar foto», compara el resultado y descárgalo en PNG.
+2. Desactiva «Eliminar arañazos» si la foto no los tiene.
+3. Pulsa «Mejorar foto».
+4. Arrastra la barra sobre la foto para comparar el antes y el después. También funciona con las flechas del teclado.
+5. Descarga el resultado en PNG.
+
+Arriba se elige el idioma (español o inglés) y el tema (sistema, claro u oscuro). Por defecto se usan los del navegador.
 
 La primera vez se descargan los modelos (alrededor de 1 GB), así que hace falta conexión a internet.
 
@@ -36,6 +40,10 @@ La primera vez se descargan los modelos (alrededor de 1 GB), así que hace falta
 |---|---|
 | `app.py` | Punto de entrada |
 | `config.py` | Configuración de la página y los modelos |
+| `.streamlit/config.toml` | Colores del tema claro y oscuro |
 | `src/ui.py` | Interfaz Streamlit |
+| `src/components.py` | Comparador con barra deslizante y selector de tema |
+| `src/i18n.py` | Textos en español e inglés |
+| `src/assets/` | HTML, CSS, JavaScript y banderas de la interfaz |
 | `src/models.py` | `PhotoRestorer`, `ScratchRemover` e `ImageEnhancer` |
 | `src/utils.py` | Carga, conversión y tamaño de imágenes |
