@@ -3,3 +3,13 @@ venv311/
 
 # Variables de entorno
 .env
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Pesos de modelos (GFPGAN los descarga automáticamente)
+gfpgan/weights/
+
+# Imágenes de prueba locales
+/imagen*.jpeg

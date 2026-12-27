@@ -1,6 +1,8 @@
+from io import BytesIO
+
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 def pil_to_bgr(image):
@@ -17,5 +19,18 @@ def bgr_to_pil(image_bgr):
     return pil_image
 
 def load_image(path_file):
-    image = Image.open(path_file).convert('RGB')
+    # Las fotos de móvil guardan el giro en EXIF, hay que aplicarlo antes de convertir
+    image = ImageOps.exif_transpose(Image.open(path_file)).convert('RGB')
     return image
+
+def limit_size(image, max_side):
+    """Reduce la imagen para que su lado mayor no supere max_side. Nunca la amplía."""
+    if max(image.size) <= max_side:
+        return image
+
+    return ImageOps.contain(image, (max_side, max_side), Image.Resampling.LANCZOS)
+
+def pil_to_png_bytes(image):
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
