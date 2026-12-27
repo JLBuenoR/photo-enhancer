@@ -10,21 +10,21 @@
   font-size: 2rem;
 }
 
-/* El menú de Streamlit solo se usa para cambiar de tema, desde theme.js */
+/* Streamlit's menu is only used by theme.js, to change the theme */
 
 [data-testid="stMainMenu"],
 body > :not(#root):has([data-testid="stMainMenuList"]) {
   visibility: hidden;
 }
 
-/* La cabecera vacía de Streamlit no debe tapar los selectores */
+/* Streamlit's empty header must not cover the selectors */
 
 [data-testid="stHeader"] {
   height: 0;
   min-height: 0;
 }
 
-/* Idioma y tema: junto al título en pantallas anchas, encima en las estrechas */
+/* Language and theme: next to the title on wide screens, above it on narrow ones */
 
 @media (min-width: 700px) {
   .st-key-preferences {
@@ -36,7 +36,7 @@ body > :not(#root):has([data-testid="stMainMenuList"]) {
   }
 }
 
-/* El color que Streamlit da a la opción activa tiene poco contraste en el tema oscuro */
+/* Streamlit's color for the active option has low contrast in the dark theme */
 .st-key-lang button,
 .st-key-lang button * {
   color: inherit !important;
@@ -53,9 +53,9 @@ body > :not(#root):has([data-testid="stMainMenuList"]) {
   }
 }
 
-/* Cargador: grande mientras está vacío, compacto cuando ya hay una foto.
-   Los textos de Streamlit están en inglés y no se pueden configurar: se sustituyen por
-   los del idioma elegido, que ui.py define como variables CSS. */
+/* Uploader: large while empty, compact once there is a photo.
+   Streamlit's texts are in English and cannot be configured: they are replaced with those of
+   the chosen language, which ui.py defines as CSS variables. */
 
 .st-key-photo [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"])) {
   flex-direction: column;
@@ -80,7 +80,7 @@ body > :not(#root):has([data-testid="stMainMenuList"]) {
   font-weight: 600;
 }
 
-/* En pantallas táctiles no se arrastran archivos */
+/* Files are not dragged on touch screens */
 
 @media (pointer: coarse) {
   .st-key-photo [data-testid="stFileUploaderDropzone"]:not(:has([data-testid="stFileChip"]))::before {

@@ -1,3 +1,9 @@
+"""Interface languages and texts.
+
+To add a language: add it to LANGUAGES and TEXTS, with the same keys as the others, and
+create src/assets/flag-<code>.svg. To detect it from the browser, update default_language.
+"""
+
 LANGUAGES = {"es": "Español", "en": "English"}
 
 TEXTS = {
@@ -69,5 +75,5 @@ TEXTS = {
 
 
 def default_language(locale):
-    """Español si el navegador está en español; inglés en cualquier otro caso."""
+    """Return the language for a browser locale: Spanish if it is Spanish or unknown, else English."""
     return "es" if (locale or "es").lower().startswith("es") else "en"

@@ -1,4 +1,4 @@
-"""Prueba con los modelos reales. Se ejecuta aparte: pytest -m models"""
+"""Test with the real models. Run separately: pytest -m models"""
 
 import pytest
 

@@ -1,3 +1,5 @@
+"""Fixtures for the browser tests: server, page and JavaScript coverage."""
+
 import json
 import os
 import socket
@@ -19,7 +21,7 @@ SCRIPTS = read_scripts()
 
 @pytest.fixture(scope="session")
 def base_url(tmp_path_factory):
-    """Arranca la aplicación con la IA simulada en un puerto libre."""
+    """Start the app with the fake AI on a free port."""
     with socket.socket() as free:
         free.bind(("127.0.0.1", 0))
         port = free.getsockname()[1]
@@ -55,18 +57,18 @@ def wait_until_ready(server, url, log_path):
         except (URLError, OSError):
             time.sleep(0.1)
 
-    pytest.fail("Streamlit no ha arrancado:\n" + log_path.read_text(encoding="utf-8", errors="replace"))
+    pytest.fail("Streamlit did not start:\n" + log_path.read_text(encoding="utf-8", errors="replace"))
 
 
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args):
-    # Sin animaciones los tests son rápidos y estables; la animación tiene el suyo propio
+    # Without animations the tests are fast and stable; the animation has its own tests
     return browser_context_args | {"locale": "es-ES", "reduced_motion": "reduce", "color_scheme": "light"}
 
 
 @pytest.fixture(scope="session")
 def js_missing():
-    """Reúne lo que ningún test ha ejecutado y lo guarda en la carpeta JS_COVERAGE, si se indica."""
+    """Collect what no test has run and save it to the JS_COVERAGE folder, if set."""
     missing = {}
     yield missing
 
@@ -77,6 +79,7 @@ def js_missing():
 
 @pytest.fixture(autouse=True)
 def measure_js(page, js_missing):
+    """Record which parts of the interface's JavaScript each test runs."""
     cdp = page.context.new_cdp_session(page)
     cdp.send("Debugger.enable")
     cdp.send("Profiler.enable")
@@ -87,7 +90,7 @@ def measure_js(page, js_missing):
     for script in cdp.send("Profiler.takePreciseCoverage")["result"]:
         source = cdp.send("Debugger.getScriptSource", {"scriptId": script["scriptId"]})["scriptSource"]
         for name, expected in SCRIPTS.items():
-            # Streamlit añade al final una línea con sourceURL
+            # Streamlit appends a line with sourceURL
             if source.startswith(expected):
                 offsets = uncovered_offsets(script["functions"])
                 js_missing[name] = js_missing.get(name, offsets) & offsets
@@ -95,7 +98,7 @@ def measure_js(page, js_missing):
 
 @pytest.fixture(autouse=True)
 def no_js_errors(page):
-    """Cualquier error de JavaScript sin capturar hace fallar el test."""
+    """Make the test fail on any uncaught JavaScript error."""
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     yield
@@ -104,6 +107,7 @@ def no_js_errors(page):
 
 @pytest.fixture
 def app(page):
+    """Open the app, in Spanish, and wait until it is ready."""
     page.goto("/")
     page.get_by_role("group", name="Tema").wait_for()
     return page
@@ -111,6 +115,8 @@ def app(page):
 
 @pytest.fixture
 def upload(app, make_photo, to_bytes):
+    """Upload a plain photo and return the page."""
+
     def _upload(color=PHOTO_COLOR, size=(400, 300)):
         content = to_bytes(make_photo(size=size, color=color))
         app.locator('input[type="file"]').set_input_files(
@@ -124,7 +130,7 @@ def upload(app, make_photo, to_bytes):
 
 @pytest.fixture
 def compare(upload):
-    """Restaura una foto y devuelve la página con el comparador listo."""
+    """Restore a photo and return the page with the slider ready."""
 
     def _compare(**options):
         page = upload(**options)

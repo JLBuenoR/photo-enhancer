@@ -1,4 +1,4 @@
-"""La aplicación completa, ejecutada sin navegador y con la IA simulada."""
+"""The whole app, run without a browser and with a fake AI."""
 
 from pathlib import Path
 
@@ -78,7 +78,7 @@ def test_restores_and_offers_the_download(upload, restorer, stage):
     assert not app.exception
     restorer.restore.assert_called_once()
     assert restorer.restore.call_args.args[1] is True
-    # Primero se dibuja «procesando» y después el resultado
+    # The progress is drawn first, then the result
     processing, finished = (call.kwargs for call in stage.call_args_list)
     assert (processing["after"], processing["status"]) == (None, ES["enhancing_status"])
     assert finished["after"].startswith("data:image/jpeg")

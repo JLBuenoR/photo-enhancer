@@ -1,15 +1,15 @@
-# Dependencias base
+# Base dependencies
 setuptools>=65.0.0
 wheel>=0.38.0
 
-# Aplicación
+# Application
 streamlit==1.69.0
 opencv-python>=4.8.0
 numpy<2.0.0
 Pillow>=10.0.0
 python-dotenv>=1.0.0
 
-# ML/IA - Versiones específicas compatibles
+# ML/AI: pinned to compatible versions, do not upgrade torch, torchvision or numpy separately
 torch==2.0.1
 torchvision==0.15.2
 basicsr==1.4.2

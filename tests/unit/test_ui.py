@@ -1,3 +1,5 @@
+"""Interface functions that work without a page (src/ui.py)."""
+
 from base64 import b64decode
 from io import BytesIO
 

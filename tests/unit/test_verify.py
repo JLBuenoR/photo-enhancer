@@ -1,3 +1,5 @@
+"""Minimums applied by scripts/verify.py."""
+
 from pathlib import Path
 from types import SimpleNamespace
 

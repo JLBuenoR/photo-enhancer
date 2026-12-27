@@ -1,8 +1,10 @@
-// Streamlit no ofrece una API para cambiar de tema: se acciona el selector de su menú,
-// que app.css mantiene oculto. Así cambia al instante y se recuerda, sin recargar la página.
+// Theme picker. Streamlit has no API to change the theme, so this operates the selector in its
+// menu, which app.css keeps hidden. The change is instant and remembered, without reloading.
+// Python side: theme_picker, in src/components.py
 
 const byTestId = (id) => document.querySelector(`[data-testid="${id}"]`);
 
+// Streamlit remembers the chosen theme in localStorage; anything but light or dark is the system one
 function currentTheme() {
   const [, saved] =
     Object.entries(localStorage).find(([key]) => key.startsWith(`stActiveTheme-${location.pathname}-v`)) ?? [];
@@ -17,6 +19,7 @@ function showSelected(root) {
   }
 }
 
+// Waits for an element for up to 60 frames, about one second
 async function waitFor(find) {
   for (let frame = 0; frame < 60; frame++) {
     const element = find();

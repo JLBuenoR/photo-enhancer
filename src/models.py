@@ -1,3 +1,9 @@
+"""AI models: scratch removal with zeroscratches and face enhancement with GFPGAN.
+
+Importing this module loads torch, which is slow. Each model is loaded on first use, and
+its weights are downloaded if they are missing.
+"""
+
 from threading import Lock
 
 from gfpgan import GFPGANer
@@ -9,14 +15,15 @@ from src.utils import bgr_to_pil, limit_size, pil_to_bgr
 
 
 class ImageEnhancer:
-    """Mejora los rostros de una imagen con GFPGAN."""
+    """Enhances the faces of an image with GFPGAN."""
 
     def __init__(self):
         self.model = None
-        # GFPGANer guarda estado de cada imagen, no admite inferencias simultáneas
+        # GFPGANer keeps state for each image, so it cannot run two inferences at once
         self._lock = Lock()
 
     def load_model_simple(self):
+        """Create the GFPGAN model. Without bg_upsampler, the background is only resized."""
         model = GFPGANer(
             model_path = CONFIG["model_url"],
             upscale= CONFIG["upscale"],
@@ -28,7 +35,10 @@ class ImageEnhancer:
         return model
 
     def enhance(self, image_bgr):
-        """Devuelve la imagen BGR mejorada y el número de rostros detectados."""
+        """Return the enhanced BGR image and the number of detected faces.
+
+        Without faces GFPGAN only resizes the image and gives no warning, hence the count.
+        """
         with self._lock:
             if not self.model:
                 self.model = self.load_model_simple()
@@ -45,21 +55,21 @@ class ImageEnhancer:
 
 
 class ScratchRemover:
-    """Elimina los arañazos de una foto con zeroscratches."""
+    """Removes the scratches of a photo with zeroscratches."""
 
     def __init__(self):
         self.model = None
         self._lock = Lock()
 
     def remove(self, image):
-        """Recibe y devuelve una imagen PIL RGB del mismo tamaño."""
+        """Take a PIL RGB image and return another one of the same size."""
         with self._lock:
             if not self.model:
                 self.model = EraseScratches()
 
             restored = Image.fromarray(self.model.erase(image))
 
-        # El modelo ajusta las dimensiones a múltiplos de 16
+        # The model rounds the dimensions to multiples of 16
         if restored.size != image.size:
             restored = restored.resize(image.size, Image.Resampling.LANCZOS)
 
@@ -67,14 +77,18 @@ class ScratchRemover:
 
 
 class PhotoRestorer:
-    """Restaura una foto: primero elimina los arañazos y después mejora los rostros."""
+    """Restores a photo: first removes the scratches, then enhances the faces."""
 
     def __init__(self):
         self.scratch_remover = ScratchRemover()
         self.enhancer = ImageEnhancer()
 
     def restore(self, image, remove_scratches=True):
-        """Recibe una imagen PIL RGB y devuelve la restaurada y el número de rostros."""
+        """Take a PIL RGB image and return the restored one and the number of faces.
+
+        Large photos are reduced first, further when removing scratches. The result is
+        CONFIG["upscale"] times the size of the processed image.
+        """
         if remove_scratches:
             image = limit_size(image, CONFIG["scratch_max_side"])
             image = self.scratch_remover.remove(image)

@@ -1,4 +1,4 @@
-"""Página completa: estilos de app.css, idioma y descarga."""
+"""Whole page: app.css styles, language and download."""
 
 import re
 
@@ -31,7 +31,7 @@ def test_translates_the_streamlit_uploader(page, lang, drop, choose, formats):
     assert pseudo_text(dropzone, "::before") == drop
     assert pseudo_text(button, "::after") == choose
     assert pseudo_text(instructions, "::after") == formats
-    # El texto original, en inglés, no se ve
+    # Streamlit's original text, in English, is not visible
     expect(button).to_have_css("font-size", "0px")
     expect(instructions).to_have_css("font-size", "0px")
 

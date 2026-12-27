@@ -1,4 +1,4 @@
-"""La aplicación real, app.py, con la IA simulada. La arranca conftest.py."""
+"""The real app, app.py, with the fake AI. Started by conftest.py."""
 
 import runpy
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Proceso completo de restauración con imágenes de verdad; solo se simula la IA."""
+"""The whole restoration process with real images; only the AI is fake."""
 
 import cv2
 import numpy as np
@@ -12,7 +12,7 @@ pytestmark = pytest.mark.integration
 @pytest.fixture
 def restorer(ml):
     def erase(image):
-        # Como el modelo real, ajusta las dimensiones a múltiplos de 16
+        # Like the real model, returns dimensions that are multiples of 16
         width, height = (side // 16 * 16 for side in image.size)
         return np.array(image.resize((width, height)))
 

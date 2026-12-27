@@ -1,3 +1,5 @@
+"""Languages and texts (src/i18n.py)."""
+
 from string import Formatter
 
 import pytest

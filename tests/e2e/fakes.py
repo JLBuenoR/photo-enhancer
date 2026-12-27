@@ -1,4 +1,4 @@
-"""IA simulada para los tests de navegador."""
+"""Fake AI for the browser tests."""
 
 import time
 
@@ -10,7 +10,7 @@ RESTORED_COLOR = (40, 160, 40)
 
 
 class FakeRestorer:
-    """Devuelve una foto verde del doble de tamaño. Con la foto lenta da tiempo a ver el proceso."""
+    """Returns a green photo of twice the size. The slow photo leaves time to see the progress."""
 
     def restore(self, image, remove_scratches=True):
         if image.getpixel((0, 0)) == SLOW_PHOTO_COLOR:

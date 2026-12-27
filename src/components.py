@@ -1,3 +1,9 @@
+"""Custom Streamlit components: the before/after slider and the theme picker.
+
+Their HTML, CSS and JavaScript live in src/assets/ and are read when this module is imported,
+so Streamlit must be restarted after changing them.
+"""
+
 from base64 import b64encode
 from pathlib import Path
 
@@ -7,11 +13,12 @@ ASSETS = Path(__file__).parent / "assets"
 
 
 def read_asset(name):
+    """Return the content of a text file from src/assets/."""
     return (ASSETS / name).read_text(encoding="utf-8")
 
 
 def flag_label(language, name):
-    """Etiqueta con bandera. Es una imagen porque Windows no muestra los emojis de banderas."""
+    """Return a Markdown label with a flag. It is an image because Windows has no flag emojis."""
     svg = b64encode(read_asset(f"flag-{language}.svg").encode("utf-8")).decode("ascii")
     return f"![{name}](data:image/svg+xml;base64,{svg}) {language.upper()}"
 
@@ -32,9 +39,10 @@ _theme_picker = st.components.v2.component(
 
 
 def photo_stage(texts, before, size, after=None, status=None, key=None):
-    """Muestra una foto, o la compara con otra mediante una barra deslizante.
+    """Show a photo, or compare it with another one using a slider.
 
-    before y after son data URL. Con status se indica que la foto se está procesando.
+    before and after are data URLs, and size is the (width, height) of the original photo.
+    status is the text shown over the photo while it is being processed.
     """
     width, height = size
     labels = {name: texts[name] for name in ("before", "after", "before_alt", "after_alt", "compare", "compare_value")}
@@ -45,7 +53,7 @@ def photo_stage(texts, before, size, after=None, status=None, key=None):
 
 
 def theme_picker(texts, language, key=None):
-    """Botones para elegir el tema del sistema, el claro o el oscuro."""
+    """Show the buttons that choose the system, light or dark theme."""
     _theme_picker(
         data={
             "language": language,

@@ -1,7 +1,7 @@
 .stage {
   --pos: 50%;
   position: relative;
-  /* La foto entera cabe en pantalla, sea vertical u horizontal: 320px es lo que ocupa el resto */
+  /* The whole photo fits on the screen, portrait or landscape: the rest of the page takes 320px */
   width: min(100%, calc(max(320px, 100vh - 320px) * var(--ratio, 1)));
   aspect-ratio: var(--ratio, 1);
   margin: 0 auto;
@@ -38,11 +38,11 @@ img {
   visibility: hidden;
 }
 
-/* Comparación */
+/* Comparison */
 
 .stage.comparing {
   cursor: ew-resize;
-  /* Permite seguir desplazando la página en vertical desde el móvil */
+  /* Keeps vertical page scrolling on touch screens */
   touch-action: pan-y;
 }
 
@@ -119,7 +119,7 @@ img {
   opacity: 0;
 }
 
-/* Procesando */
+/* Processing */
 
 .busy .status,
 .busy .scan {
