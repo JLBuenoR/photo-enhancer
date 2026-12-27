@@ -1,11 +1,11 @@
-"""Selector de tema (theme.js). Depende del menú interno de Streamlit."""
+"""Theme picker (theme.js). Depends on Streamlit's internal menu."""
 
 import pytest
 from playwright.sync_api import expect
 
 pytestmark = pytest.mark.e2e
 
-# Fondos definidos en .streamlit/config.toml
+# Backgrounds defined in .streamlit/config.toml
 LIGHT = "rgb(246, 248, 247)"
 DARK = "rgb(18, 24, 22)"
 

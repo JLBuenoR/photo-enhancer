@@ -1,3 +1,5 @@
+"""JavaScript coverage calculation (scripts/js_coverage.py)."""
+
 import json
 
 from scripts.js_coverage import line_report, merge_reports, uncovered_offsets

@@ -3,9 +3,9 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "--strict-markers -m 'not models'"
 markers = [
-    "integration: prueba varias piezas juntas, con los modelos de IA simulados",
-    "e2e: maneja la aplicación con un navegador, con los modelos de IA simulados",
-    "models: usa los modelos reales; es lento y puede descargar alrededor de 1 GB",
+    "integration: tests several parts together, with fake AI models",
+    "e2e: drives the app with a browser, with fake AI models",
+    "models: uses the real models; slow, and may download about 1 GB",
 ]
 
 [tool.coverage.run]

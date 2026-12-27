@@ -1,3 +1,5 @@
+"""Data sent to the custom components (src/components.py)."""
+
 from base64 import b64encode
 
 import pytest

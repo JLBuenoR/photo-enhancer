@@ -1,4 +1,4 @@
-# Herramientas de desarrollo: tests, cobertura y mutación
+# Development tools: tests, coverage and mutation
 -r requirements.txt
 
 pytest==9.2.0

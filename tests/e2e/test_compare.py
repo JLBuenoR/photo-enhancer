@@ -1,4 +1,4 @@
-"""Comparador con barra deslizante (compare.js)."""
+"""Before/after slider (compare.js)."""
 
 from io import BytesIO
 
@@ -19,7 +19,7 @@ def expect_position(page, percent):
 
 
 def drag_from_center(page, fraction):
-    """Arrastra la barra hasta una fracción del ancho de la foto, sin soltarla."""
+    """Drag the slider to a fraction of the photo's width, without releasing it."""
     page.locator(".stage").scroll_into_view_if_needed()
     box = page.locator(".stage").bounding_box()
     y = box["y"] + box["height"] / 2
@@ -151,7 +151,7 @@ def test_using_the_slider_stops_the_animation(compare):
     page = compare()
 
     slider(page).press("Home")
-    page.wait_for_timeout(1300)  # más que la animación, que dura 1100 ms
+    page.wait_for_timeout(1300)  # longer than the animation, which takes 1100 ms
 
     expect_position(page, 0)
 

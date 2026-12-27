@@ -1,3 +1,14 @@
+"""Streamlit interface: upload, restore, compare and download a photo.
+
+Streamlit runs the whole script again on every interaction, so the state lives in
+st.session_state:
+
+- result: (photo_key, data) of the last restored photo. It is only shown while photo_key
+  matches the current photo and options.
+- requested: photo_key of the photo waiting to be restored.
+- restore_failed: whether the last restoration failed. It is shown once.
+"""
+
 import hashlib
 import json
 import logging
@@ -16,14 +27,15 @@ logger = logging.getLogger(__name__)
 
 @st.cache_resource(show_spinner=False)
 def get_restorer():
-    # Importar aquí evita que la página espere a que cargue torch
+    """Return the PhotoRestorer shared by every session."""
+    # Imported here so the page does not wait for torch to load
     from src.models import PhotoRestorer
 
     return PhotoRestorer()
 
 
 def read_upload(uploaded_file):
-    """Devuelve la imagen subida, o None si el archivo no es una imagen válida."""
+    """Return the uploaded image, or None if the file is not a valid image."""
     try:
         return load_image(uploaded_file)
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
@@ -32,7 +44,7 @@ def read_upload(uploaded_file):
 
 
 def restore_photo(image, remove_scratches):
-    """Restaura la imagen y prepara los datos que muestra la interfaz."""
+    """Restore the image and prepare the data shown by the interface."""
     restored, face_count = get_restorer().restore(image, remove_scratches)
 
     return {
@@ -44,16 +56,17 @@ def restore_photo(image, remove_scratches):
 
 
 def request_restore(photo_key):
+    """Ask for a restoration, which render_app runs once the page has been drawn."""
     st.session_state["requested"] = photo_key
 
 
 def save_language():
-    # Queda en la URL (?lang=en), así se conserva al recargar o compartir
+    """Keep the language in the URL (?lang=en), so it survives reloading and sharing."""
     st.query_params["lang"] = st.session_state["lang"]
 
 
 def render_preferences():
-    """Muestra los selectores de idioma y tema, y devuelve el idioma elegido."""
+    """Show the language and theme selectors, and return the chosen language."""
     if "lang" not in st.session_state:
         requested = st.query_params.get("lang")
         st.session_state["lang"] = requested if requested in LANGUAGES else default_language(st.context.locale)
@@ -76,8 +89,9 @@ def render_preferences():
 
 
 def render_styles(texts):
+    """Load app.css and the translated texts it needs."""
     st.html(ASSETS / "app.css")
-    # Textos del cargador, que Streamlit no permite traducir
+    # File uploader texts, which Streamlit does not allow to translate
     variables = {
         "--drop-photo": texts["drop_photo"],
         "--choose-photo": texts["choose_photo"],
@@ -88,7 +102,7 @@ def render_styles(texts):
 
 
 def render_controls(texts, photo_key, result, file_name, busy):
-    """Muestra la opción de arañazos y una única acción: mejorar o descargar."""
+    """Show the scratch option and a single action: enhance or download."""
     with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
         st.toggle(
             texts["remove_scratches"],
@@ -121,6 +135,7 @@ def render_controls(texts, photo_key, result, file_name, busy):
 
 
 def render_notes(texts, image, result, remove_scratches):
+    """Describe the result or, before restoring, warn if the photo will be reduced."""
     if result:
         width, height = result["size"]
         if result["face_count"] == 0:
@@ -134,6 +149,11 @@ def render_notes(texts, image, result, remove_scratches):
 
 
 def render_app():
+    """Draw the page and, if a restoration is pending, run it.
+
+    The model runs at the end, when the page already shows the progress. Then the script
+    runs again to show the result.
+    """
     language = render_preferences()
     texts = TEXTS[language]
     st.set_page_config(page_title=texts["page_title"])
@@ -157,13 +177,14 @@ def render_app():
         st.error(texts["invalid_file"])
         return
 
-    # Identifica foto y opciones, para no mostrar un resultado que ya no corresponde
+    # Identifies the photo and its options, so an outdated result is never shown
     remove_scratches = st.session_state["remove_scratches"]
     photo_key = (hashlib.sha256(uploaded_file.getvalue()).hexdigest(), remove_scratches)
     saved_key, saved_result = st.session_state.get("result", (None, None))
     result = saved_result if saved_key == photo_key else None
 
-    # La petición se mantiene hasta terminar: cambiar de idioma o tema a mitad no la cancela
+    # The request is kept until it finishes: changing the language or theme midway restarts it
+    # instead of cancelling it
     busy = result is None and st.session_state.get("requested") == photo_key
 
     render_controls(texts, photo_key, result, uploaded_file.name, busy)

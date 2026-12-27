@@ -1,3 +1,5 @@
+"""Fixtures shared by every test."""
+
 import importlib
 import sys
 from io import BytesIO
@@ -9,7 +11,7 @@ from PIL import Image
 
 @pytest.fixture
 def make_photo():
-    """Crea fotos lisas en memoria. El color por defecto distingue RGB de BGR."""
+    """Create plain photos in memory. The default color tells RGB from BGR."""
 
     def _make_photo(size=(40, 30), color=(200, 100, 50)):
         return Image.new("RGB", size, color)
@@ -19,7 +21,7 @@ def make_photo():
 
 @pytest.fixture
 def to_bytes():
-    """Codifica una imagen como si fuera un archivo subido."""
+    """Encode an image as if it were an uploaded file."""
 
     def _to_bytes(image, image_format="PNG", **options):
         buffer = BytesIO()
@@ -31,10 +33,10 @@ def to_bytes():
 
 @pytest.fixture
 def ml(monkeypatch):
-    """Importa src.models con GFPGAN y zeroscratches simulados.
+    """Import src.models with fake GFPGAN and zeroscratches.
 
-    Así los tests no cargan torch ni descargan modelos. Devuelve el módulo; las
-    clases simuladas están en models.GFPGANer y models.EraseScratches.
+    This way the tests neither load torch nor download models. Returns the module; the
+    fake classes are models.GFPGANer and models.EraseScratches.
     """
     monkeypatch.setitem(sys.modules, "gfpgan", MagicMock(name="gfpgan"))
     monkeypatch.setitem(sys.modules, "zeroscratches", MagicMock(name="zeroscratches"))

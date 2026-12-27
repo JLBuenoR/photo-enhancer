@@ -1,3 +1,4 @@
+"""Page and restoration settings."""
 
 PAGE_CONFIG = {
     "page_title": "Mejorador de Fotos con IA",
@@ -7,20 +8,21 @@ PAGE_CONFIG = {
 
 
 CONFIG = {
-    # Modelo GFPGAN
+    # GFPGAN model
     "model_url": "https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.3.pth",
     "upscale": 2,
     "arch": "clean",
     "channel_multiplier": 2,
+    # No effect with arch "clean": GFPGAN ignores it
     "enhancement_weight": 0.5,
 
-    # Tamaño máximo (px) del lado mayor antes de procesar
+    # Maximum longest side (px) before processing: without and with scratch removal
     "max_side": 2048,
     "scratch_max_side": 1024,
 
-    # Tamaño máximo (px) de las vistas previas, no afecta a la descarga
+    # Maximum longest side (px) of the previews; the download is not affected
     "preview_max_side": 1600,
 
-    # Formatos permitidos
+    # Accepted file extensions
     "allowed_formats": ['jpg', 'jpeg', 'png']
 }

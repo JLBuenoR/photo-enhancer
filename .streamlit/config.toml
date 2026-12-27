@@ -1,5 +1,5 @@
 [client]
-# El menú debe existir para cambiar de tema: src/assets/theme.js lo acciona y app.css lo oculta
+# The menu must exist to change the theme: src/assets/theme.js operates it and app.css hides it
 toolbarMode = "viewer"
 
 [theme]

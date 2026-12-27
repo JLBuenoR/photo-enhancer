@@ -1,5 +1,8 @@
+// Before/after slider. Python side: photo_stage, in src/components.py
+
 const REVEAL_MS = 1100;
 
+// Moves the slider; percent is the share of the width that shows the original photo
 function setPosition(stage, percent) {
   const position = Math.min(100, Math.max(0, percent));
   const handle = stage.querySelector(".handle");
@@ -25,7 +28,7 @@ function stopReveal(stage) {
   cancelAnimationFrame(stage.revealFrame);
 }
 
-// Desliza la barra desde la foto original hasta el centro para mostrar el cambio
+// Slides the bar from the original photo to the center, to show the change
 function reveal(stage) {
   stopReveal(stage);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -43,6 +46,7 @@ function reveal(stage) {
   stage.revealFrame = requestAnimationFrame(step);
 }
 
+// Mouse, touch and keyboard. Assigns handlers instead of adding listeners
 function enableDragging(stage) {
   const handle = stage.querySelector(".handle");
   const isComparing = () => stage.classList.contains("comparing");
@@ -85,7 +89,8 @@ function enableDragging(stage) {
   };
 }
 
-// Streamlit llama a esta función al montar el componente y cada vez que cambian los datos
+// Streamlit calls this function when it mounts the component and every time the data changes,
+// so it must be safe to run repeatedly
 export default function ({ parentElement, data }) {
   const stage = parentElement.querySelector(".stage");
   const before = stage.querySelector(".before");

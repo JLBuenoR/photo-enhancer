@@ -1,3 +1,5 @@
+"""Image helpers (src/utils.py)."""
+
 from base64 import b64decode
 from io import BytesIO
 
