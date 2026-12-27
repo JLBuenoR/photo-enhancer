@@ -13,3 +13,9 @@ gfpgan/weights/
 
 # Imágenes de prueba locales
 /imagen*.jpeg
+
+# Informes de tests
+.pytest_cache/
+.coverage
+coverage.json
+htmlcov/
