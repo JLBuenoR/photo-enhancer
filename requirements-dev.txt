@@ -6,3 +6,5 @@ pytest-cov==7.1.0
 pytest-mock==3.17.0
 coverage==7.18.1
 cosmic-ray==8.9.0
+playwright==1.66.1
+pytest-playwright==0.10.0
