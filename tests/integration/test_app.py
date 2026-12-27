@@ -1,5 +1,6 @@
 """The whole app, run without a browser and with a fake AI."""
 
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -175,6 +176,27 @@ def test_changing_the_photo_discards_the_result(upload, make_photo, to_bytes):
     app.button(key="restore").click().run()
 
     upload(to_bytes(make_photo(color=(0, 0, 0))))
+
+    assert has(app, "button", "restore")
+
+
+@pytest.mark.parametrize("other", ["photo", "invalid file"])
+def test_changing_the_photo_midway_cancels_the_request(upload, restorer, make_photo, to_bytes, other):
+    first = to_bytes(make_photo())
+    app = upload(first)
+    # As if the photo had been changed before the restoration ended
+    app.session_state["requested"] = (hashlib.sha256(first).hexdigest(), True)
+
+    upload(to_bytes(make_photo(color=(0, 0, 0))) if other == "photo" else b"no es una imagen")
+    assert "requested" not in app.session_state
+
+    upload(first)
+    assert not app.button(key="restore").disabled
+    restorer.restore.assert_not_called()
+
+
+def test_shows_extremely_elongated_photos(upload, make_photo, to_bytes):
+    app = upload(to_bytes(make_photo(size=(5000, 1))))
 
     assert has(app, "button", "restore")
 

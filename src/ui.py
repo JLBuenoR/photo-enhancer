@@ -172,20 +172,26 @@ def render_app():
         st.session_state.pop("requested", None)
         return
 
+    # Identifies the photo and its options, so an outdated result is never shown
+    remove_scratches = st.session_state["remove_scratches"]
+    photo_key = (hashlib.sha256(uploaded_file.getvalue()).hexdigest(), remove_scratches)
+
+    # Changing the photo midway cancels the request; otherwise, uploading the first one again
+    # would restore it without clicking the button
+    if st.session_state.get("requested") != photo_key:
+        st.session_state.pop("requested", None)
+
     image = read_upload(uploaded_file)
     if image is None:
         st.error(texts["invalid_file"])
         return
 
-    # Identifies the photo and its options, so an outdated result is never shown
-    remove_scratches = st.session_state["remove_scratches"]
-    photo_key = (hashlib.sha256(uploaded_file.getvalue()).hexdigest(), remove_scratches)
     saved_key, saved_result = st.session_state.get("result", (None, None))
     result = saved_result if saved_key == photo_key else None
 
     # The request is kept until it finishes: changing the language or theme midway restarts it
     # instead of cancelling it
-    busy = result is None and st.session_state.get("requested") == photo_key
+    busy = result is None and "requested" in st.session_state
 
     render_controls(texts, photo_key, result, uploaded_file.name, busy)
 
