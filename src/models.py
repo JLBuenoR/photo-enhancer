@@ -1,6 +1,8 @@
 from threading import Lock
 
 from gfpgan import GFPGANer
+from PIL import Image
+from zeroscratches import EraseScratches
 
 from config import CONFIG
 
@@ -39,3 +41,25 @@ class ImageEnhancer:
             )
 
             return restored_image, len(restored_faces)
+
+
+class ScratchRemover:
+    """Elimina los arañazos de una foto con zeroscratches."""
+
+    def __init__(self):
+        self.model = None
+        self._lock = Lock()
+
+    def remove(self, image):
+        """Recibe y devuelve una imagen PIL RGB del mismo tamaño."""
+        with self._lock:
+            if not self.model:
+                self.model = EraseScratches()
+
+            restored = Image.fromarray(self.model.erase(image))
+
+        # El modelo ajusta las dimensiones a múltiplos de 16
+        if restored.size != image.size:
+            restored = restored.resize(image.size, Image.Resampling.LANCZOS)
+
+        return restored
