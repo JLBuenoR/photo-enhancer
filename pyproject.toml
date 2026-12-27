@@ -4,6 +4,7 @@ pythonpath = ["."]
 addopts = "--strict-markers -m 'not models'"
 markers = [
     "integration: prueba varias piezas juntas, con los modelos de IA simulados",
+    "e2e: maneja la aplicación con un navegador, con los modelos de IA simulados",
     "models: usa los modelos reales; es lento y puede descargar alrededor de 1 GB",
 ]
 
