@@ -22,6 +22,10 @@ from cosmic_ray.mutating import mutate_and_test
 from cosmic_ray.work_item import TestOutcome
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.js_coverage import merge_reports, read_scripts  # noqa: E402
+
 MIN_COVERAGE = 90
 MIN_MUTATION = 85
 
@@ -31,8 +35,8 @@ PROJECT_FILES = ("src", "tests", ".streamlit", "app.py", "config.py", "pyproject
 # Los unitarios van primero: son los más rápidos en detectar un mutante
 # utf8 es necesario en Windows: cosmic-ray no sabe leer la salida con tildes en otra codificación
 MUTATION_COMMAND = (
-    f'"{Path(sys.executable).as_posix()}" -X utf8 -m pytest -x -q -p no:cacheprovider '
-    "tests/unit tests/integration --ignore=tests/unit/test_verify.py"
+    f'"{Path(sys.executable).as_posix()}" -X utf8 -m pytest -x -q -p no:cacheprovider -p no:playwright '
+    "tests/unit tests/integration --ignore=tests/unit/test_verify.py --ignore=tests/unit/test_js_coverage.py"
 )
 
 
@@ -97,18 +101,58 @@ def run_mutation(mutation, timeout):
     return mutation, mutate_and_test([mutation], MUTATION_COMMAND, timeout)
 
 
+def start_browser_tests(js_folder):
+    """Lanza un proceso por archivo de tests, cada uno con su servidor y su navegador."""
+    processes = []
+    for path in sorted((ROOT / "tests" / "e2e").glob("test_*.py")):
+        process = subprocess.Popen(
+            [sys.executable, "-X", "utf8", "-m", "pytest", "-q", "-p", "no:cacheprovider", str(path)],
+            cwd=ROOT,
+            env=os.environ | {"JS_COVERAGE": str(js_folder)},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            encoding="utf-8",
+            errors="replace",
+        )
+        processes.append((path, process))
+
+    return processes
+
+
+def finish_browser_tests(path, process):
+    output, _ = process.communicate()
+    print(f"\n{path.name} (navegador): {output.strip().splitlines()[-1] if process.returncode == 0 else output}")
+
+    return process.returncode == 0
+
+
 def check_coverage():
     print("== Tests y cobertura ==", flush=True)
+    js_folder = ROOT / "js-coverage"
+    shutil.rmtree(js_folder, ignore_errors=True)
+    js_folder.mkdir()
+    browser_tests = start_browser_tests(js_folder)
+
     report_path = ROOT / "coverage.json"
     report_path.unlink(missing_ok=True)
     tests = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "--cov", "--cov-report=term", f"--cov-report=json:{report_path}"],
+        [
+            sys.executable, "-m", "pytest", "-q", "tests/unit", "tests/integration",
+            "--cov", "--cov-report=term", f"--cov-report=json:{report_path}",
+        ],
         cwd=ROOT,
     )
-    if tests.returncode != 0:
+    # Se espera a todos aunque alguno falle, para ver de una vez todos los errores
+    browser_passed = [finish_browser_tests(*process) for process in browser_tests]
+    if tests.returncode != 0 or not all(browser_passed):
         return False
 
     failures = low_coverage(json.loads(report_path.read_text(encoding="utf-8")))
+    for name, data in merge_reports(js_folder, read_scripts()).items():
+        print(f"{name}: {data['percent_covered']:.0f} %, líneas sin ejecutar: {data['missing_lines'] or 'ninguna'}")
+        if data["percent_covered"] < MIN_COVERAGE:
+            failures.append((name, data["percent_covered"]))
+
     for name, percent in failures:
         print(f"  {name}: {percent:.1f} %, por debajo del {MIN_COVERAGE} %")
     print(f"Cobertura mínima del {MIN_COVERAGE} % por archivo y clase: {'NO' if failures else 'sí'}")

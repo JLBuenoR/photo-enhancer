@@ -19,3 +19,4 @@ gfpgan/weights/
 .coverage
 coverage.json
 htmlcov/
+js-coverage/
