@@ -24,8 +24,14 @@ def bgr_to_pil(image_bgr):
 def load_image(path_file):
     """Open an image from a path or file object and return it as PIL RGB, upright."""
     # Phone photos store their rotation in EXIF, and it must be applied before converting
-    image = ImageOps.exif_transpose(Image.open(path_file)).convert('RGB')
-    return image
+    image = ImageOps.exif_transpose(Image.open(path_file))
+
+    # Pillow clips 16-bit grayscale instead of scaling it, leaving it almost white.
+    # Its mode is I;16, or I in older versions
+    if image.mode.startswith("I"):
+        image = Image.fromarray((np.asarray(image) // 257).astype(np.uint8))
+
+    return image.convert('RGB')
 
 def limit_size(image, max_side):
     """Reduce the image so its longest side does not exceed max_side. Never enlarges it."""
