@@ -38,7 +38,10 @@ def limit_size(image, max_side):
     if max(image.size) <= max_side:
         return image
 
-    return ImageOps.contain(image, (max_side, max_side), Image.Resampling.LANCZOS)
+    # ImageOps.contain would leave the short side of very elongated photos at 0 px
+    scale = max_side / max(image.size)
+    width, height = (max(1, round(side * scale)) for side in image.size)
+    return image.resize((width, height), Image.Resampling.LANCZOS)
 
 def pil_to_png_bytes(image):
     """Encode the image as PNG, without quality loss, for the download."""
